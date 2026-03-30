@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>北邮食堂点餐系统</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <h1>🍽️ 北邮食堂点餐系统</h1>
+            </div>
+            <nav class="nav">
+                <a href="#" class="nav-link active" data-page="home">首页</a>
+                <a href="#" class="nav-link" data-page="menu">菜品浏览</a>
+                <a href="#" class="nav-link" data-page="orders">我的订单</a>
+                <a href="#" class="nav-link" data-page="merchant" id="merchantLink" style="display:none;">商户管理</a>
+                <a href="#" class="nav-link" data-page="admin" id="adminLink" style="display:none;">系统管理</a>
+            </nav>
+            <div class="user-area">
+                <div id="loginArea">
+                    <button class="btn btn-primary" id="loginBtn">登录</button>
+                    <button class="btn btn-outline" id="registerBtn">注册</button>
+                </div>
+                <div id="userInfo" style="display:none;">
+                    <span id="userName"></span>
+                    <span id="userRole" class="user-role"></span>
+                    <button class="btn btn-outline" id="logoutBtn">退出</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <section id="homePage" class="page active">
+            <div class="hero">
+                <h2>欢迎来到北邮食堂</h2>
+                <p>美味佳肴，尽在指尖</p>
+                <button class="btn btn-large btn-primary" id="startOrderBtn">开始点餐</button>
+            </div>
+            <div class="features">
+                <div class="feature-card">
+                    <div class="feature-icon">🍚</div>
+                    <h3>米饭系列</h3>
+                    <p>香喷喷的米饭，搭配各式菜品</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🍜</div>
+                    <h3>面条系列</h3>
+                    <p>劲道爽滑，多种口味任选</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🥟</div>
+                    <h3>包子点心</h3>
+                    <p>皮薄馅大，美味可口</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🥤</div>
+                    <h3>饮品小食</h3>
+                    <p>清爽饮品，精致小食</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="menuPage" class="page">
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="搜索菜品..." class="search-input">
+                <button class="btn btn-primary" id="searchBtn">搜索</button>
+            </div>
+            <div class="category-tabs">
+                <button class="category-tab active" data-category="all">全部</button>
+                <button class="category-tab" data-category="rice">米饭</button>
+                <button class="category-tab" data-category="noodle">面条</button>
+                <button class="category-tab" data-category="baozi">包子</button>
+                <button class="category-tab" data-category="drink">饮品</button>
+                <button class="category-tab" data-category="snack">小食</button>
+            </div>
+            <div class="food-grid" id="foodGrid">
+            </div>
+        </section>
+
+        <section id="ordersPage" class="page">
+            <h2>我的订单</h2>
+            <div id="ordersList" class="orders-list">
+                <p class="empty-message">暂无订单记录</p>
+            </div>
+        </section>
+
+        <section id="merchantPage" class="page">
+            <h2>商户管理</h2>
+            <div class="merchant-actions">
+                <button class="btn btn-primary" id="addFoodBtn">添加菜品</button>
+            </div>
+            <div id="merchantFoodList" class="food-grid">
+            </div>
+        </section>
+
+        <section id="adminPage" class="page">
+            <h2>系统管理</h2>
+            <div class="admin-stats">
+                <div class="stat-card">
+                    <h3>用户总数</h3>
+                    <p id="totalUsers">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>菜品总数</h3>
+                    <p id="totalFoods">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>订单总数</h3>
+                    <p id="totalOrders">0</p>
+                </div>
+            </div>
+            <div class="admin-sections">
+                <div class="admin-section">
+                    <h3>用户管理</h3>
+                    <div id="userManageList" class="user-list">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" data-modal="loginModal">&times;</span>
+            <h2>登录</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="loginUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">登录</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="registerModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" data-modal="registerModal">&times;</span>
+            <h2>注册</h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label>用户名</label>
+                    <input type="text" id="regUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>密码</label>
+                    <input type="password" id="regPassword" required>
+                </div>
+                <div class="form-group">
+                    <label>确认密码</label>
+                    <input type="password" id="regConfirmPassword" required>
+                </div>
+                <div class="form-group">
+                    <label>用户类型</label>
+                    <select id="regRole">
+                        <option value="student">学生/教职工</option>
+                        <option value="merchant">食堂商户</option>
+                        <option value="admin">系统管理员</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">注册</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="foodDetailModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" data-modal="foodDetailModal">&times;</span>
+            <div id="foodDetailContent">
+            </div>
+        </div>
+    </div>
+
+    <div id="addFoodModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" data-modal="addFoodModal">&times;</span>
+            <h2>添加菜品</h2>
+            <form id="addFoodForm">
+                <div class="form-group">
+                    <label>菜品名称</label>
+                    <input type="text" id="foodName" required>
+                </div>
+                <div class="form-group">
+                    <label>价格（元）</label>
+                    <input type="number" id="foodPrice" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>分类</label>
+                    <select id="foodCategory">
+                        <option value="rice">米饭</option>
+                        <option value="noodle">面条</option>
+                        <option value="baozi">包子</option>
+                        <option value="drink">饮品</option>
+                        <option value="snack">小食</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>描述</label>
+                    <textarea id="foodDesc" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label>图片URL</label>
+                    <input type="text" id="foodImage" placeholder="可选">
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">添加</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="cart" id="cart">
+        <div class="cart-header" id="cartToggle">
+            <span>🛒 购物车</span>
+            <span id="cartCount">0</span>
+        </div>
+        <div class="cart-body" id="cartBody">
+            <div id="cartItems" class="cart-items">
+                <p class="empty-message">购物车为空</p>
+            </div>
+            <div class="cart-footer">
+                <div class="cart-total">
+                    总计: <span id="cartTotal">¥0.00</span>
+                </div>
+                <button class="btn btn-primary btn-full" id="checkoutBtn">结算</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>© 2026 北邮食堂点餐系统 | 北京邮电大学</p>
+    </footer>
+
+    <script src="auth.js"></script>
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
